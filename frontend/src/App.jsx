@@ -4,6 +4,7 @@ import { Toaster } from 'react-hot-toast';
 import Sidebar from './components/layout/Sidebar';
 import Header from './components/layout/Header';
 import Login from './components/pages/Login';
+import SignUp from './components/pages/SignUp';
 import Dashboard from './components/pages/Dashboard';
 import Documents from './components/pages/Documents';
 import AIAnalysis from './components/pages/AIAnalysis';
@@ -16,6 +17,8 @@ import Analytics from './components/pages/Analytics';
 import Settings from './components/pages/Settings';
 import Notifications from './components/pages/Notifications';
 import ChatBot from './components/common/ChatBot';
+import About from './components/pages/About';
+import Developers from './components/pages/Developers';
 import './App.css';
 
 function App() {
@@ -24,7 +27,6 @@ function App() {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    // Restore session from localStorage
     try {
       const stored = localStorage.getItem('currentUser');
       const token = localStorage.getItem('authToken');
@@ -34,7 +36,9 @@ function App() {
     } catch (err) {
       console.error('Failed to restore session:', err);
     }
-    setTimeout(() => setIsLoading(false), 800);
+
+    const t = setTimeout(() => setIsLoading(false), 900);
+    return () => clearTimeout(t);
   }, []);
 
   const handleLogin = (userData) => {
@@ -75,41 +79,51 @@ function App() {
     );
   }
 
-  if (!isAuthenticated) {
-    return <Login onLogin={handleLogin} />;
-  }
-
   return (
     <Router>
-      <div className="app-container">
-        <Sidebar isOpen={sidebarOpen} setIsOpen={setSidebarOpen} />
-        <div className={`main-content ${sidebarOpen ? 'sidebar-open' : 'sidebar-closed'}`}>
-          <Header
-            toggleSidebar={() => setSidebarOpen(!sidebarOpen)}
-            onLogout={handleLogout}
-            user={currentUser}
-          />
-          <div className="page-content">
-            <Routes>
-              <Route path="/" element={<Dashboard />} />
-              <Route path="/dashboard" element={<Dashboard />} />
-              <Route path="/documents" element={<Documents />} />
-              <Route path="/ai-analysis" element={<AIAnalysis />} />
-              <Route path="/rag-search" element={<RAGSearch />} />
-              <Route path="/evidence" element={<Evidence />} />
-              <Route path="/risk-analysis" element={<RiskAnalysis />} />
-              <Route path="/reviewer-adjudication" element={<ReviewerAdjudication />} />
-              <Route path="/history" element={<History />} />
-              <Route path="/analytics" element={<Analytics />} />
-              <Route path="/settings" element={<Settings />} />
-              <Route path="/notifications" element={<Notifications />} />
-              <Route path="*" element={<Navigate to="/dashboard" />} />
-            </Routes>
+      {!isAuthenticated ? (
+        <Routes>
+          <Route path="/" element={<About />} />
+          <Route path="/about" element={<About />} />
+          <Route path="/developers" element={<Developers />} />
+          <Route path="/login" element={<Login onLogin={handleLogin} />} />
+          <Route path="/signup" element={<SignUp onLogin={handleLogin} />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      ) : (
+        <div className="app-container">
+          <Sidebar isOpen={sidebarOpen} setIsOpen={setSidebarOpen} />
+          <div className={`main-content ${sidebarOpen ? 'sidebar-open' : 'sidebar-closed'}`}>
+            <Header
+              toggleSidebar={() => setSidebarOpen(!sidebarOpen)}
+              onLogout={handleLogout}
+              user={currentUser}
+            />
+            <div className="page-content">
+              <Routes>
+                <Route path="/" element={<Dashboard />} />
+                <Route path="/dashboard" element={<Dashboard />} />
+                <Route path="/documents" element={<Documents />} />
+                <Route path="/ai-analysis" element={<AIAnalysis />} />
+                <Route path="/rag-search" element={<RAGSearch />} />
+                <Route path="/evidence" element={<Evidence />} />
+                <Route path="/risk-analysis" element={<RiskAnalysis />} />
+                <Route path="/reviewer-adjudication" element={<ReviewerAdjudication />} />
+                <Route path="/history" element={<History />} />
+                <Route path="/analytics" element={<Analytics />} />
+                <Route path="/settings" element={<Settings />} />
+                <Route path="/notifications" element={<Notifications />} />
+                <Route path="/about" element={<About />} />
+                <Route path="/developers" element={<Developers />} />
+                <Route path="/signup" element={<SignUp onLogin={handleLogin} />} />
+                <Route path="*" element={<Navigate to="/dashboard" />} />
+              </Routes>
+            </div>
           </div>
+          <Toaster position="top-right" />
+          <ChatBot />
         </div>
-        <Toaster position="top-right" />
-        <ChatBot />
-      </div>
+      )}
     </Router>
   );
 }

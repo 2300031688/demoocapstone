@@ -1,10 +1,12 @@
 ﻿import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Scale, Mail, Lock, ArrowRight, Sparkles, UserPlus, AlertCircle } from 'lucide-react';
 import api from '../../services/api';
 import toast from 'react-hot-toast';
 import './Login.css';
 
 const Login = ({ onLogin }) => {
+  const navigate = useNavigate();
   const [mode, setMode] = useState('login');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -171,7 +173,7 @@ const Login = ({ onLogin }) => {
             <div className="login-divider"><span>or</span></div>
 
             {mode === 'login' ? (
-              <button type="button" className="demo-btn" onClick={() => switchMode('signup')}>
+              <button type="button" className="demo-btn" onClick={() => navigate('/signup')}>
                 <UserPlus size={18} /> Create a New Account
               </button>
             ) : (
